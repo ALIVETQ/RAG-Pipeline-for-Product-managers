@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rasoi Rasta — Voice of the Customer (VoC) Analyzer</title>
+  
+  <!-- Tailwind CSS v3 CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brandSaffron: '#FF7D1A',
+            brandSaffronDark: '#E0650C',
+            brandMidnight: '#0F0E17',
+            brandPurple: '#6C4DE6',
+            brandPurpleDark: '#5539B8',
+          },
+          fontFamily: {
+            outfit: ['Outfit', 'sans-serif'],
+            inter: ['Inter', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Fonts: Outfit & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Alpine.js v3 CDN -->
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body class="bg-brandMidnight text-gray-200 font-inter min-h-screen overflow-x-hidden relative flex flex-col justify-between">
+
+  <!-- Background decorative glows -->
+  <div class="glow-bg absolute top-[-20%] left-[-10%] w-[600px] h-[600px] rounded-full filter blur-[150px] opacity-20 pointer-events-none transition-colors duration-700"></div>
+  <div class="glow-bg-secondary absolute bottom-[-10%] right-[-10%] w-[500px] h-[500px] rounded-full filter blur-[130px] opacity-10 pointer-events-none"></div>
+
+  <!-- Header / Navigation -->
+  <header class="w-full border-b border-gray-800 bg-brandMidnight/60 backdrop-blur-md sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="logo-icon w-10 h-10 rounded-xl flex items-center justify-center font-bold text-white shadow-lg transition-all duration-500">
+          RR
+        </div>
+        <div>
+          <span class="font-outfit font-extrabold text-xl tracking-tight text-white">Rasoi Rasta</span>
+          <span class="text-xs block text-gray-400 font-medium tracking-widest uppercase mt-[-2px]">VoC Pipeline</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-4">
+        <span class="px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 text-xs font-semibold flex items-center gap-1.5 border border-emerald-500/20">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          n8n Local Webhook Connected
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl mx-auto px-6 py-12 w-full flex-grow grid grid-cols-1 lg:grid-cols-12 gap-10 items-start" x-data="vocApp()">
+    
+    <!-- Left Sidebar: Info Panel & Persona Selection -->
+    <div class="lg:col-span-5 flex flex-col gap-8">
+      
+      <!-- Brand & Explainer Card -->
+      <div class="glass-card p-8 rounded-3xl border border-gray-800/80 shadow-2xl relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-bl-full pointer-events-none"></div>
+        <span class="text-xs uppercase font-extrabold tracking-wider text-brandSaffron" :class="persona === 'merchant' ? 'text-brandPurple' : 'text-brandSaffron'">
+          Product Management RAG Tool
+        </span>
+        <h1 class="font-outfit font-extrabold text-3xl md:text-4xl text-white mt-2 mb-4 leading-tight">
+          Automated Product-Gap Analyzer
+        </h1>
+        <p class="text-gray-400 text-sm leading-relaxed mb-6">
+          Submit live customer complaints from restaurant operations or diners. Our pipeline splits user PII into a private CRM lane, matches complaint descriptions against engineering roadmaps via Pinecone, and delivers structured gap reports via Gemini.
+        </p>
+
+        <!-- Persona Toggle System -->
+        <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">Select Product Target</label>
+        <div class="grid grid-cols-2 p-1.5 bg-gray-900/95 border border-gray-800 rounded-2xl relative">
+          <!-- Slide Selector Background -->
+          <div class="absolute top-1.5 bottom-1.5 transition-all duration-500 ease-out rounded-xl"
+               :class="persona === 'diner' ? 'bg-brandSaffron left-1.5 w-[calc(50%-9px)] text-white shadow-md' : 'bg-brandPurple left-[calc(50%+3px)] w-[calc(50%-9px)] text-white shadow-md'">
+          </div>
+          
+          <!-- Diner Button -->
+          <button type="button" @click="setPersona('diner')" 
+                  class="relative z-10 py-3 text-center text-sm font-bold font-outfit rounded-xl focus:outline-none transition-colors duration-300"
+                  :class="persona === 'diner' ? 'text-white' : 'text-gray-400 hover:text-gray-200'">
+            🍽️ Diner Platform
+          </button>
+          
+          <!-- POS Button -->
+          <button type="button" @click="setPersona('merchant')" 
+                  class="relative z-10 py-3 text-center text-sm font-bold font-outfit rounded-xl focus:outline-none transition-colors duration-300"
+                  :class="persona === 'merchant' ? 'text-white' : 'text-gray-400 hover:text-gray-200'">
+            🏪 Merchant POS
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Test Cases for PM Verification -->
+      <div class="glass-card p-6 rounded-2xl border border-gray-800/60 shadow-xl">
+        <h3 class="font-outfit font-bold text-white text-md mb-3 flex items-center gap-2">
+          💡 Demo Guide (Ready PRD Scopes)
+        </h3>
+        <p class="text-xs text-gray-400 mb-4">Click to auto-populate test cases matching mock PRD files:</p>
+        
+        <!-- Diner cases -->
+        <div x-show="persona === 'diner'" class="flex flex-col gap-2.5" x-transition:enter="fade-in">
+          <button @click="loadTestCase('diner', 'Payment Glitch', 'Every time I try to complete my booking payment via Razorpay, the loader spins for 20 seconds then displays a connection error code 503. The money is deducted but my table table confirmation does not generate.', 'critical')"
+                  class="text-left text-xs bg-white/5 hover:bg-white/10 border border-gray-800 rounded-xl p-3 hover:border-brandSaffron/50 transition-all duration-300">
+            <span class="font-semibold text-brandSaffron block mb-1">Razorpay Failure (Diner)</span>
+            <span class="text-gray-400 line-clamp-1">Payment failure loops on Razorpay booking...</span>
+          </button>
+          <button @click="loadTestCase('diner', 'Promo Code Error', 'I tried entering the code DIAL10 for table reservation discount but the system says Invalid promo format. None of my coupons are working today.', 'medium')"
+                  class="text-left text-xs bg-white/5 hover:bg-white/10 border border-gray-800 rounded-xl p-3 hover:border-brandSaffron/50 transition-all duration-300">
+            <span class="font-semibold text-brandSaffron block mb-1">Promo Code Crash (Diner)</span>
+            <span class="text-gray-400 line-clamp-1">DIAL10 invalid promo code glitch...</span>
+          </button>
+        </div>
+
+        <!-- POS cases -->
+        <div x-show="persona === 'merchant'" class="flex flex-col gap-2.5" x-transition:enter="fade-in">
+          <button @click="loadTestCase('merchant', 'KOT Sync Failure', 'Kitchen Order Tickets (KOT) are getting heavily delayed when sent from terminal 2. The chefs do not receive ticket printouts, creating massive order sync lags and double orders.', 'critical')"
+                  class="text-left text-xs bg-white/5 hover:bg-white/10 border border-gray-800 rounded-xl p-3 hover:border-brandPurple/50 transition-all duration-300">
+            <span class="font-semibold text-brandPurple block mb-1">KOT Delay Glitch (POS)</span>
+            <span class="text-gray-400 line-clamp-1">Kitchen Ticket printing delay between terminals...</span>
+          </button>
+          <button @click="loadTestCase('merchant', 'Hardware Connectivity', 'The POS app fails to discover our local network TSP100 thermal printers via Bluetooth, requiring app restarts every 2 hours.', 'high')"
+                  class="text-left text-xs bg-white/5 hover:bg-white/10 border border-gray-800 rounded-xl p-3 hover:border-brandPurple/50 transition-all duration-300">
+            <span class="font-semibold text-brandPurple block mb-1">Printer Bluetooth Issue (POS)</span>
+            <span class="text-gray-400 line-clamp-1">Star Micronics printer discovery failures...</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Panel: Dynamic Workspace Form / Result View -->
+    <div class="lg:col-span-7">
+      
+      <!-- Submission Form Container -->
+      <div x-show="!result && !loading" 
+           class="glass-card p-8 rounded-3xl border border-gray-800/80 shadow-2xl relative"
+           x-transition:enter="fade-in-up">
+        
+        <div class="border-b border-gray-800/60 pb-5 mb-6">
+          <h2 class="font-outfit font-extrabold text-2xl text-white">Record Complaint</h2>
+          <p class="text-gray-400 text-xs mt-1">Both PII Data and AI-targeted context are separated downstream in n8n.</p>
+        </div>
+
+        <form @submit.prevent="submitComplaint" class="space-y-6">
+          <!-- PII Fields Group (Track 1) -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div>
+              <label for="userName" class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">Customer Name</label>
+              <input type="text" id="userName" x-model="formData.user_name" required
+                     placeholder="e.g. Tanishq Sharma"
+                     class="w-full bg-brandMidnight/60 border border-gray-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-brandSaffron focus:ring-1 focus:ring-brandSaffron text-white placeholder-gray-600 transition-colors"
+                     :class="persona === 'merchant' ? 'focus:border-brandPurple focus:ring-brandPurple' : 'focus:border-brandSaffron focus:ring-brandSaffron'">
+            </div>
+            <div>
+              <label for="userEmail" class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">Customer Email</label>
+              <input type="email" id="userEmail" x-model="formData.user_email" required
+                     placeholder="tanishq@example.com"
+                     class="w-full bg-brandMidnight/60 border border-gray-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-brandSaffron focus:ring-1 focus:ring-brandSaffron text-white placeholder-gray-600 transition-colors"
+                     :class="persona === 'merchant' ? 'focus:border-brandPurple focus:ring-brandPurple' : 'focus:border-brandSaffron focus:ring-brandSaffron'">
+            </div>
+          </div>
+
+          <!-- Product Details Group (Track 2) -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <!-- Dynamic Category Selector -->
+            <div>
+              <label for="category" class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">Complaint Category</label>
+              <select id="category" x-model="formData.category" required
+                      class="w-full bg-brandMidnight border border-gray-800 rounded-xl px-4 py-3 text-sm focus:outline-none text-white focus:ring-1 transition-colors appearance-none cursor-pointer"
+                      :class="persona === 'merchant' ? 'focus:border-brandPurple focus:ring-brandPurple' : 'focus:border-brandSaffron focus:ring-brandSaffron'">
+                <option value="" disabled selected>Select category...</option>
+                <template x-for="cat in activeCategories" :key="cat">
+                  <option :value="cat" x-text="cat"></option>
+                </template>
+              </select>
+            </div>
+            
+            <!-- Severity Selector -->
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">Urgency Severity</label>
+              <div class="grid grid-cols-4 gap-2">
+                <template x-for="lvl in ['low', 'medium', 'high', 'critical']">
+                  <button type="button" @click="formData.severity = lvl"
+                          class="py-2.5 text-xs font-bold rounded-xl uppercase tracking-wider transition-all duration-300"
+                          :class="{
+                            'bg-green-500/20 text-green-400 border border-green-500/40 shadow-sm shadow-green-500/10': formData.severity === lvl && lvl === 'low',
+                            'bg-yellow-500/20 text-yellow-400 border border-yellow-500/40 shadow-sm shadow-yellow-500/10': formData.severity === lvl && lvl === 'medium',
+                            'bg-orange-500/20 text-orange-400 border border-orange-500/40 shadow-sm shadow-orange-500/10': formData.severity === lvl && lvl === 'high',
+                            'bg-red-500/20 text-red-400 border border-red-500/40 shadow-sm shadow-red-500/10': formData.severity === lvl && lvl === 'critical',
+                            'bg-gray-950 text-gray-500 border border-gray-800 hover:border-gray-700': formData.severity !== lvl
+                          }">
+                    <span x-text="lvl"></span>
+                  </button>
+                </template>
+              </div>
+            </div>
+          </div>
+
+          <!-- Merchant Only: Restaurant Name -->
+          <div x-show="persona === 'merchant'" x-transition:enter="fade-in">
+            <label for="restaurantName" class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">Restaurant / Outlet Name</label>
+            <input type="text" id="restaurantName" x-model="formData.restaurant_name"
+                   :required="persona === 'merchant'"
+                   placeholder="e.g. Rasoi Bistro Bangalore"
+                   class="w-full bg-brandMidnight/60 border border-gray-800 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-brandPurple focus:ring-1 focus:ring-brandPurple text-white placeholder-gray-600 transition-colors">
+          </div>
+
+          <!-- Unstructured Text Area -->
+          <div>
+            <div class="flex justify-between items-center mb-2">
+              <label for="description" class="block text-xs font-bold uppercase tracking-wider text-gray-400">Detailed Complaint Description</label>
+              <span class="text-[10px] text-gray-500" x-text="formData.description.length + '/1000'"></span>
+            </div>
+            <textarea id="description" x-model="formData.description" required maxlength="1000" rows="5"
+                      placeholder="Please specify exactly what went wrong. Include error codes, printer make, delay times, or exact booking conditions."
+                      class="w-full bg-brandMidnight/60 border border-gray-800 rounded-xl px-4 py-3 text-sm focus:outline-none text-white focus:ring-1 placeholder-gray-600 transition-colors resize-none"
+                      :class="persona === 'merchant' ? 'focus:border-brandPurple focus:ring-brandPurple' : 'focus:border-brandSaffron focus:ring-brandSaffron'"></textarea>
+          </div>
+
+          <!-- Submit Button -->
+          <button type="submit" 
+                  class="w-full py-4 rounded-xl font-outfit text-md font-bold uppercase tracking-widest text-white shadow-xl flex items-center justify-center gap-2 group transition-all duration-300"
+                  :class="persona === 'merchant' ? 'bg-brandPurple hover:bg-brandPurpleDark shadow-brandPurple/20 hover:scale-[1.01]' : 'bg-brandSaffron hover:bg-brandSaffronDark shadow-brandSaffron/20 hover:scale-[1.01]'">
+            <span>Run Pipeline Analysis</span>
+            <svg class="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+            </svg>
+          </button>
+        </form>
+        
+        <!-- Inline Form Error Display -->
+        <div x-show="error" class="mt-4 p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-xs" x-transition>
+          <span class="font-semibold">Execution Glitch:</span> <span x-text="error"></span>
+        </div>
+      </div>
+
+      <!-- Loading / Processing Skeleton Loader -->
+      <div x-show="loading" 
+           class="glass-card p-8 rounded-3xl border border-gray-800 shadow-2xl space-y-6"
+           x-transition:enter="fade-in">
+        <div class="flex items-center justify-between border-b border-gray-800/60 pb-5">
+          <div class="flex items-center gap-3">
+            <div class="spinner border-2 rounded-full border-t-white border-white/20 w-5 h-5 animate-spin"></div>
+            <h2 class="font-outfit font-extrabold text-xl text-white">RAG Routing Pipeline Active</h2>
+          </div>
+          <span class="text-xs text-gray-500 animate-pulse font-medium">Bypassing PII... querying Pinecone... calling Gemini...</span>
+        </div>
+
+        <!-- Skeleton Content Blocks -->
+        <div class="space-y-4">
+          <!-- Step 1 Loader -->
+          <div class="flex items-center gap-3.5">
+            <div class="w-6 h-6 rounded-full bg-emerald-500/10 flex items-center justify-center border border-emerald-500/20">
+              <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+              </svg>
+            </div>
+            <div class="flex-1">
+              <div class="text-xs font-bold text-gray-300">Track 1: PII Logging Completed</div>
+              <div class="text-[10px] text-gray-500">Contact details logged securely to Google Sheets</div>
+            </div>
+          </div>
+
+          <!-- Step 2 Loader (Animated pulsing skeleton lines) -->
+          <div class="p-4 rounded-2xl bg-white/[0.02] border border-gray-800/80 space-y-3">
+            <div class="flex justify-between items-center text-[10px] text-gray-400">
+              <span>Track 2: Extracting Context & Roadmaps</span>
+              <span class="animate-pulse">Loading vectors...</span>
+            </div>
+            <div class="h-2.5 w-3/4 bg-gray-800 rounded-full animate-pulse"></div>
+            <div class="h-2 bg-gray-800 rounded-full w-5/6 animate-pulse"></div>
+            <div class="h-2 bg-gray-800 rounded-full w-1/2 animate-pulse"></div>
+          </div>
+
+          <!-- Step 3 Loader -->
+          <div class="p-4 rounded-2xl bg-white/[0.02] border border-gray-800/80 space-y-3">
+            <div class="flex justify-between items-center text-[10px] text-gray-400">
+              <span>Gemini Gap Synthesis Report Generation</span>
+              <span class="animate-pulse">Formatting response...</span>
+            </div>
+            <div class="h-2 bg-gray-800 rounded-full w-full animate-pulse"></div>
+            <div class="h-2 bg-gray-800 rounded-full w-4/5 animate-pulse"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Result View Panel -->
+      <div x-show="result && !loading" 
+           class="glass-card p-8 rounded-3xl border border-gray-800/80 shadow-2xl space-y-8"
+           x-transition:enter="fade-in-up">
+        
+        <!-- Status & Title Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-800/60 pb-6">
+          <div>
+            <span class="text-xs uppercase font-extrabold tracking-wider text-gray-400">Pipeline Result</span>
+            <h2 class="font-outfit font-extrabold text-2xl text-white mt-1">Product Gap Analysis</h2>
+          </div>
+          
+          <!-- Dynamic Status Badge -->
+          <div>
+            <template x-if="result?.gap_status === 'CRITICAL_GAP'">
+              <span class="status-badge critical text-xs font-extrabold px-4 py-2 rounded-full border">🚨 Critical Gap</span>
+            </template>
+            <template x-if="result?.gap_status === 'PARTIAL_GAP'">
+              <span class="status-badge partial text-xs font-extrabold px-4 py-2 rounded-full border">⚠️ Partial Gap</span>
+            </template>
+            <template x-if="result?.gap_status === 'ROADMAP_ADDRESSED'">
+              <span class="status-badge addressed text-xs font-extrabold px-4 py-2 rounded-full border">✅ Roadmap Addressed</span>
+            </template>
+            <template x-if="result?.gap_status === 'NOT_A_PRODUCT_ISSUE'">
+              <span class="status-badge non-issue text-xs font-extrabold px-4 py-2 rounded-full border">💡 Non-Product Issue</span>
+            </template>
+          </div>
+        </div>
+
+        <!-- Metric Cards: Priority Score & Confidence -->
+        <div class="grid grid-cols-2 gap-4">
+          <div class="bg-white/[0.02] border border-gray-800 rounded-2xl p-4 flex flex-col justify-between">
+            <span class="text-[10px] text-gray-500 font-bold uppercase tracking-wider">Priority Level</span>
+            <div class="flex items-center gap-1.5 mt-2">
+              <template x-for="i in 5">
+                <span class="w-3.5 h-3.5 rounded-full"
+                      :class="i <= (result?.priority_score || 0) 
+                              ? (result?.gap_status === 'CRITICAL_GAP' ? 'bg-red-500' : (result?.gap_status === 'PARTIAL_GAP' ? 'bg-orange-500' : 'bg-emerald-500'))
+                              : 'bg-gray-800'"></span>
+              </template>
+              <span class="text-sm font-bold text-white ml-1" x-text="'(' + (result?.priority_score || 0) + '/5)'"></span>
+            </div>
+          </div>
+          <div class="bg-white/[0.02] border border-gray-800 rounded-2xl p-4 flex flex-col justify-between">
+            <span class="text-[10px] text-gray-500 font-bold uppercase tracking-wider">RAG Confidence Score</span>
+            <span class="text-xl font-black text-white mt-1" x-text="((result?.confidence_score || 0) * 100).toFixed(0) + '%'"></span>
+          </div>
+        </div>
+
+        <!-- Summary & Description -->
+        <div class="space-y-4">
+          <div class="bg-white/[0.02] border border-gray-800 p-5 rounded-2xl">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">Findings Summary</h4>
+            <p class="text-white font-medium text-sm leading-relaxed" x-text="result?.summary"></p>
+          </div>
+
+          <div class="space-y-1.5">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-gray-400">Detailed Gap Description</h4>
+            <p class="text-gray-300 text-xs leading-relaxed" x-text="result?.gap_description"></p>
+          </div>
+        </div>
+
+        <!-- Matched PRD Roadmap Items -->
+        <div class="space-y-3">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-gray-400">Matched PRD Roadmap Sections</h4>
+          <div class="space-y-2">
+            <template x-for="item in result?.matched_prd_items" :key="item.item_title">
+              <div class="p-4 rounded-xl bg-white/[0.01] border border-gray-800/80 flex items-start justify-between gap-4">
+                <div class="space-y-1">
+                  <span class="text-xs font-bold text-white block" x-text="item.item_title"></span>
+                  <span class="text-[11px] text-gray-400 block leading-normal" x-text="item.relevance"></span>
+                </div>
+                <span class="text-[9px] uppercase tracking-wider font-extrabold px-2.5 py-1 rounded border whitespace-nowrap"
+                      :class="{
+                        'bg-blue-500/10 text-blue-400 border-blue-500/20': item.status_in_roadmap === 'PLANNED',
+                        'bg-purple-500/10 text-purple-400 border-purple-500/20': item.status_in_roadmap === 'IN_PROGRESS',
+                        'bg-emerald-500/10 text-emerald-400 border-emerald-500/20': item.status_in_roadmap === 'COMPLETED',
+                        'bg-red-500/10 text-red-400 border-red-500/20': item.status_in_roadmap === 'NOT_IN_SCOPE'
+                      }"
+                      x-text="item.status_in_roadmap"></span>
+              </div>
+            </template>
+            <template x-if="!result?.matched_prd_items || result.matched_prd_items.length === 0">
+              <div class="p-4 text-center text-xs text-gray-500 bg-white/[0.01] border border-gray-800 rounded-xl">
+                No matching roadmap documentation retrieved. This suggests a total documentation gap.
+              </div>
+            </template>
+          </div>
+        </div>
+
+        <!-- Actionable Recommendation -->
+        <div class="space-y-2">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-gray-400">Product Recommendation</h4>
+          <div class="p-4 rounded-xl border border-dashed border-gray-800 bg-white/[0.01]">
+            <p class="text-gray-300 text-xs italic leading-relaxed" x-text="result?.recommendation"></p>
+          </div>
+        </div>
+
+        <!-- Source Context PII Reconciliation (Track 1) -->
+        <div class="bg-gray-950/80 border border-gray-800 p-4 rounded-xl flex items-center justify-between text-[11px]">
+          <div class="flex items-center gap-2">
+            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+            </svg>
+            <span class="text-gray-400">PII Stamped Row Context:</span>
+            <span class="font-mono text-white" x-text="'ID #' + (result?.source_context?.ticket_row_id || 'LOCAL-SYNC')"></span>
+          </div>
+          <span class="text-gray-500 font-mono" x-text="result?.source_context?.reporting_customer_email"></span>
+        </div>
+
+        <!-- Reset Button -->
+        <button @click="resetForm" 
+                class="w-full py-3 bg-white/5 hover:bg-white/10 border border-gray-800 hover:border-gray-700 rounded-xl font-outfit text-xs font-bold uppercase tracking-widest text-white transition-all">
+          Submit New Analysis
+        </button>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="w-full py-6 text-center text-[10px] text-gray-600 border-t border-gray-900 mt-12 bg-black/20">
+    <div class="max-w-7xl mx-auto px-6">
+      © 2026 Rasoi Rasta Technologies Inc. • Phase 1 Single Page Application • Google Gemini API Gap Analysis RAG Engine.
+    </div>
+  </footer>
+
+  <!-- Extracted Alpine.js state engine -->
+  <script src="app.js"></script>
+</body>
+</html>

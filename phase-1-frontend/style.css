@@ -1,0 +1,147 @@
+/* Custom Theme Styles for Rasoi Rasta VoC */
+
+:root {
+  --color-saffron: #FF7D1A;
+  --color-purple: #6C4DE6;
+  --color-midnight: #0F0E17;
+  --color-emerald: #10B981;
+}
+
+/* Smooth Transitions & Reset defaults */
+body {
+  background-color: var(--color-midnight);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(15, 14, 23, 0.95);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* Premium Glassmorphic Cards */
+.glass-card {
+  background: rgba(26, 25, 35, 0.45);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.glass-card:hover {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+/* Dynamic Glowing Logos */
+.logo-icon {
+  background: linear-gradient(135deg, var(--color-saffron) 0%, var(--color-purple) 100%);
+  box-shadow: 0 4px 20px rgba(108, 77, 230, 0.3);
+}
+
+/* Micro-Animations & Keyframes */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.fade-in-up {
+  animation: fadeInUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.fade-in {
+  animation: fadeIn 0.3s ease-out forwards;
+}
+
+.spinner {
+  animation: spin 0.8s linear infinite;
+}
+
+/* Persona-Based Background Glow Colors */
+body.diner-mode .glow-bg {
+  background-color: var(--color-saffron);
+}
+
+body.merchant-mode .glow-bg {
+  background-color: var(--color-purple);
+}
+
+body.diner-mode .logo-icon {
+  background: linear-gradient(135deg, var(--color-saffron) 0%, var(--color-saffron-dark, #D15F0A) 100%);
+  box-shadow: 0 4px 20px rgba(255, 125, 26, 0.35);
+}
+
+body.merchant-mode .logo-icon {
+  background: linear-gradient(135deg, var(--color-purple) 0%, #4D33B3 100%);
+  box-shadow: 0 4px 20px rgba(108, 77, 230, 0.35);
+}
+
+/* Status Badges Styling */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 800;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.status-badge.critical {
+  background-color: rgba(239, 68, 68, 0.15);
+  color: #F87171;
+  border-color: rgba(239, 68, 68, 0.3);
+  box-shadow: 0 0 15px rgba(239, 68, 68, 0.1);
+}
+
+.status-badge.partial {
+  background-color: rgba(249, 115, 22, 0.15);
+  color: #FB923C;
+  border-color: rgba(249, 115, 22, 0.3);
+  box-shadow: 0 0 15px rgba(249, 115, 22, 0.1);
+}
+
+.status-badge.addressed {
+  background-color: rgba(16, 185, 129, 0.15);
+  color: #34D399;
+  border-color: rgba(16, 185, 129, 0.3);
+  box-shadow: 0 0 15px rgba(16, 185, 129, 0.1);
+}
+
+.status-badge.non-issue {
+  background-color: rgba(156, 163, 175, 0.15);
+  color: #D1D5DB;
+  border-color: rgba(156, 163, 175, 0.3);
+}
+
+/* Custom styled selects */
+select {
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  background-size: 1.25em;
+  padding-right: 2.5rem;
+}
